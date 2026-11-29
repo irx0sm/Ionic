@@ -44,7 +44,7 @@ object AutoFish : Module(
     private val `pull$variance` by pull.slider("Delay variance", 0, 0, 3, "ticks")
 
     private val recast by config.group("Auto recast", false)
-    private val `recast$enabled` by recast.switch("Enable auto recast").description("Checks if the fishing rod is already being used, and uses it if not")
+    private val `recast$enabled` = recast.switch("Enable auto recast").description("Checks if the fishing rod is already being used, and uses it if not").unique($$"recast$enabled")
     private val `recast$check` by recast.switch("Recast check")
     private val `recast$checkInterval` by recast.slider("Check interval", 300, 1, 600, "ticks")
     private val `recast$delay` by recast.slider("Recast delay", 1, 0, 10, "ticks")
@@ -134,16 +134,15 @@ object AutoFish : Module(
             }
         }.runWhen(`fb$enabled`.state)
 
-        IonicScheduler.repeat(`recast$checkInterval`.clientTicks.start) {
-            if (!enabled) return@repeat
-            if (!`recast$enabled`) return@repeat
-            if (!`recast$check`) return@repeat
-            if (bobber?.isAlive == true) return@repeat
-            if (!check()) return@repeat
-            if (!fluid()) return@repeat
+        on<TickEvent.Client.Start> {
+            if (!`recast$check`) return@on
+            if (ticks % `recast$checkInterval` != 0) return@on
+            if (bobber?.isAlive == true) return@on
+            if (!check()) return@on
+            if (!fluid()) return@on
 
             GenericPlayerAPI.use()
-        }
+        }.runWhen(`recast$enabled`.state)
     }
 
     private fun check(): Boolean {
@@ -183,7 +182,7 @@ object AutoFish : Module(
     }
 
     private fun recast() {
-        if (!`recast$enabled`) return
+        if (!`recast$enabled`.value) return
 
         val recast = 2 + `recast$delay` + (0..`recast$variance`).random()
         IonicScheduler.schedule(recast.clientTicks.start) {

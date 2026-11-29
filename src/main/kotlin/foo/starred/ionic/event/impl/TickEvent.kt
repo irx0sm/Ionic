@@ -5,7 +5,10 @@ import foo.starred.ionic.event.core.IonicEvent
 
 sealed class TickEvent {
     sealed class Client {
-        data object Start : IonicEvent()
+        data object Start : IonicEvent() {
+            val ticks: Int
+                get() = IonicScheduler.ticks.client
+        }
 
         data object End : IonicEvent() {
             val ticks: Int
