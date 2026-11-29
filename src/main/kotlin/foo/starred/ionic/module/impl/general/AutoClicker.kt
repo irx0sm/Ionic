@@ -23,6 +23,7 @@ import foo.starred.kontext.api.storage.impl.generic.extension.mutableSet
 import foo.starred.kontext.api.text.parser.impl.parse
 import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.EntityHitResult
 
 @LoadableIonicModule
 object AutoClicker : Module(
@@ -45,6 +46,7 @@ object AutoClicker : Module(
     private val breaking by customisation.switch("Allow breaking blocks", true).description("This has a very small chance to flag as it immediately holds down the button.")
     private val breaker by customisation.switch("Block dungeon breaker", true)
     private val whitelist by customisation.switch("Whitelist mode")
+    private val entityOnly by customisation.switch("Only click when targeting an entity")
 
     private val json = JsonStore("feature/general/autoClicker")
     private val set1 = json.mutableSet("left", Codec.STRING)
@@ -56,6 +58,7 @@ object AutoClicker : Module(
     init {
         on<TickEvent.Client.Start> {
             if (MinecraftGui.screen != null) return@on
+            if (entityOnly && client.hitResult !is EntityHitResult) return@on
 
             val player = client.player ?: return@on
             val level = client.level ?: return@on
