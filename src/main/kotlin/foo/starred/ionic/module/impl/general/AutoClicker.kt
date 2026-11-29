@@ -24,6 +24,8 @@ import foo.starred.kontext.api.text.parser.impl.parse
 import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.EntityHitResult
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
 
 @LoadableIonicModule
 object AutoClicker : Module(
@@ -58,7 +60,7 @@ object AutoClicker : Module(
     init {
         on<TickEvent.Client.Start> {
             if (MinecraftGui.screen != null) return@on
-            if (entityOnly && client.hitResult !is EntityHitResult) return@on
+            if (entityOnly && !validTarget()) return@on
 
             val player = client.player ?: return@on
             val level = client.level ?: return@on
@@ -122,6 +124,13 @@ object AutoClicker : Module(
     private fun held(): String? {
         val held = client.player?.mainHandItem ?: return null
         return held.get<GenericKontextItemDataResolver.UUID, String>() ?: held.get<GenericKontextItemDataResolver.UUID, String>() ?: held.hoverName.string
+    }
+
+    private fun validTarget(): Boolean {
+        val hit = client.hitResult as? EntityHitResult ?: return false
+        val entity = hit.entity
+
+        return entity is LivingEntity && entity.isAlive && entity !is Player && entity !is ArmorStand
     }
 
     init {
