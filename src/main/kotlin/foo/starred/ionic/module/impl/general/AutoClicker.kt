@@ -23,6 +23,9 @@ import foo.starred.kontext.api.storage.impl.generic.extension.mutableSet
 import foo.starred.kontext.api.text.parser.impl.parse
 import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.EntityHitResult
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.decoration.ArmorStand
 
 @LoadableIonicModule
 object AutoClicker : Module(
@@ -45,7 +48,8 @@ object AutoClicker : Module(
     private val breaking by customisation.switch("Allow breaking blocks", true).description("This has a very small chance to flag as it immediately holds down the button.")
     private val breaker by customisation.switch("Block dungeon breaker", true)
     private val whitelist by customisation.switch("Whitelist mode")
-
+    private val entityOnly by customisation.switch("Only left click when targeting an entity")
+    
     private val json = JsonStore("feature/general/autoClicker")
     private val set1 = json.mutableSet("left", Codec.STRING)
     private val set2 = json.mutableSet("right", Codec.STRING)
@@ -72,6 +76,7 @@ object AutoClicker : Module(
 
             val left = _left && `left$enabled` && GenericInputState.pressed(`left$key`)
             val right = _right && `right$enabled` && GenericInputState.pressed(`right$key`)
+            if (entityOnly && left && !validTarget()) return@on
 
             val hit = client.hitResult as? BlockHitResult
             val state = hit?.let { level.getBlockState(it.blockPos) }
@@ -119,6 +124,13 @@ object AutoClicker : Module(
     private fun held(): String? {
         val held = client.player?.mainHandItem ?: return null
         return held.get<GenericKontextItemDataResolver.UUID, String>() ?: held.get<GenericKontextItemDataResolver.UUID, String>() ?: held.hoverName.string
+    }
+    
+    private fun validTarget(): Boolean {
+        val hit = client.hitResult as? EntityHitResult ?: return false
+        val entity = hit.entity
+
+        return entity is LivingEntity && entity.isAlive && entity !is ArmorStand
     }
 
     init {
