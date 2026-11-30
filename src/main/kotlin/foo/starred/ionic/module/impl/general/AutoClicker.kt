@@ -48,7 +48,7 @@ object AutoClicker : Module(
     private val breaking by customisation.switch("Allow breaking blocks", true).description("This has a very small chance to flag as it immediately holds down the button.")
     private val breaker by customisation.switch("Block dungeon breaker", true)
     private val whitelist by customisation.switch("Whitelist mode")
-    private val entityOnly by customisation.switch("Only left click when targeting an entity")
+    private val entityOnly by customisation.switch("Target entities only").description("Blocks left click when you're not looking at an entity.")
     
     private val json = JsonStore("feature/general/autoClicker")
     private val set1 = json.mutableSet("left", Codec.STRING)
@@ -123,7 +123,7 @@ object AutoClicker : Module(
 
     private fun held(): String? {
         val held = client.player?.mainHandItem ?: return null
-        return held.get<GenericKontextItemDataResolver.UUID, String>() ?: held.get<GenericKontextItemDataResolver.UUID, String>() ?: held.hoverName.string
+        return held.get<GenericKontextItemDataResolver.UUID, String>() ?: held.get<GenericKontextItemDataResolver.ID, String>() ?: held.hoverName.string
     }
     
     private fun validTarget(): Boolean {
