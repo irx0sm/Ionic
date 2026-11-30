@@ -145,18 +145,6 @@ object AutoFish : Module(
         }.runWhen(`recast$enabled`.state)
     }
 
-    private fun check(): Boolean {
-        val player = client.player ?: return false
-
-        val held = player.mainHandItem.takeIf { !it.isEmpty } ?: return false
-        if (held.item != Items.FISHING_ROD) return false
-
-        val id = held.get<GenericKontextItemDataResolver.ID, String>() ?: return false
-        if (id in blacklist) return false
-
-        return true
-    }
-
     private fun use(remaining: Int, rotate: Boolean, slot: Int, yaw: Float, pitch: Float) {
         GenericPlayerAPI.use()
 
@@ -186,8 +174,25 @@ object AutoFish : Module(
 
         val recast = 2 + `recast$delay` + (0..`recast$variance`).random()
         IonicScheduler.schedule(recast.clientTicks.start) {
-            if (check()) GenericPlayerAPI.use()
+            if (!check()) return@schedule
+
+            val player = client.player ?: return@schedule
+            if (player.fishing != null) return@schedule
+
+            GenericPlayerAPI.use()
         }
+    }
+
+    private fun check(): Boolean {
+        val player = client.player ?: return false
+
+        val held = player.mainHandItem.takeIf { !it.isEmpty } ?: return false
+        if (held.item != Items.FISHING_ROD) return false
+
+        val id = held.get<GenericKontextItemDataResolver.ID, String>() ?: return false
+        if (id in blacklist) return false
+
+        return true
     }
 
     private fun fluid(): Boolean {
