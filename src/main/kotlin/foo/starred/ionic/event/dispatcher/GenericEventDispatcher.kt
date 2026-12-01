@@ -19,10 +19,8 @@ import net.minecraft.world.entity.LivingEntity
 object GenericEventDispatcher {
     init {
         on<PacketEvent.Receive, ClientboundSystemChatPacket> {
-            if (overlay()) return@on
-
             mainThread {
-                MessageEvent.Chat.Receive(content).post()
+                (if (this@on.overlay) MessageEvent.ActionBar(content) else MessageEvent.Chat.Receive(content)).post()
             }
         }
 

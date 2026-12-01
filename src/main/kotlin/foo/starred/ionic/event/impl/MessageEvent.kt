@@ -15,4 +15,10 @@ sealed class MessageEvent {
             val stripped = message.stripped()
         }
     }
+
+    data class ActionBar(val message: Component) : IonicEvent() {
+        val stripped by lazy(LazyThreadSafetyMode.NONE) {
+            message.stripped()
+        }
+    }
 }

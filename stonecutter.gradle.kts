@@ -18,6 +18,7 @@ stonecutter parameters {
     replacements {
         string(current.parsed >= "26.3") {
             replace("#moj_import", "#include")
+            replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
         }
     }
 }
