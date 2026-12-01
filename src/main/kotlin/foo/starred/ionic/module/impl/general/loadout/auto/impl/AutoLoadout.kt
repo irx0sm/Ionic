@@ -20,8 +20,6 @@ import foo.starred.kontext.abstraction.client.extension.client
 import foo.starred.kontext.abstraction.gui.MinecraftGui
 import foo.starred.kontext.api.data.Observable
 import foo.starred.kontext.api.format.extension.string.stripped
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
-import foo.starred.kontext.api.scheduling.scheduler.extensions.start
 
 @LoadableIonicModule
 @IonicModuleScope(skyblock = true)
@@ -102,9 +100,9 @@ object AutoLoadout : Module(
                 MinecraftGui.click(id, slot.index)
             }
 
-            IonicScheduler.schedule((closeDelay + (0..variance).random()).clientTicks.start) {
-                val player = client.player ?: return@schedule
-                if (player.containerMenu.containerId != id) return@schedule
+            IonicScheduler.client(closeDelay + (0..variance).random(), true) {
+                val player = client.player ?: return@client
+                if (player.containerMenu.containerId != id) return@client
 
                 player.closeContainer()
             }

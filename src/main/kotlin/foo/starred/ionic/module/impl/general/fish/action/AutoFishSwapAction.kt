@@ -7,8 +7,6 @@ import foo.starred.kontext.abstraction.inventory.MinecraftInventory
 import foo.starred.kontext.api.format.impl.string.StringFormatter
 import foo.starred.kontext.api.item.extension.get
 import foo.starred.kontext.api.item.resolver.impl.GenericKontextItemDataResolver
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
-import foo.starred.kontext.api.scheduling.scheduler.extensions.start
 
 enum class AutoFishSwapAction(val rotate: Boolean) {
     HYPERION(true),
@@ -37,7 +35,7 @@ enum class AutoFishSwapAction(val rotate: Boolean) {
             MinecraftInventory.selected = slot
 
             if (!action.rotate) {
-                IonicScheduler.schedule((2..4).random().clientTicks.start) {
+                IonicScheduler.client((2..4).random(), true) {
                     block.invoke(yaw, pitch, last)
                 }
 
@@ -47,7 +45,7 @@ enum class AutoFishSwapAction(val rotate: Boolean) {
             RotationPlayerAPI.smooth(yaw, 90f, 150).invokeOnCompletion {
                 if (it != null) return@invokeOnCompletion
 
-                IonicScheduler.schedule((2..4).random().clientTicks.start) {
+                IonicScheduler.client((2..4).random(), true) {
                     block.invoke(yaw, pitch, last)
                 }
             }

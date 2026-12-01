@@ -11,7 +11,6 @@ import foo.starred.ionic.module.base.Module
 import foo.starred.kbus.extensions.runWhen
 import foo.starred.kontext.abstraction.client.extension.client
 import foo.starred.kontext.abstraction.gui.MinecraftGui
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket
 
 @LoadableIonicModule
@@ -41,7 +40,7 @@ object AutoCloseChest : Module(
                 return@on
             }
 
-            IonicScheduler.schedule(delay.clientTicks) {
+            IonicScheduler.client(delay) {
                 player.closeContainer()
             }
         }.runWhen(mode.state.map { it == 0 })

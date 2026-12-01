@@ -21,7 +21,6 @@ import foo.starred.kontext.api.data.Observable
 import foo.starred.kontext.api.format.extension.string.stripped
 import foo.starred.kontext.api.item.extension.get
 import foo.starred.kontext.api.item.resolver.impl.GenericKontextItemDataResolver
-import foo.starred.kontext.api.scheduling.scheduler.extensions.serverTicks
 import foo.starred.kontext.api.storage.impl.generic.extension.mutableSet
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
@@ -56,11 +55,11 @@ object AutoSell : Module(
 
     init {
         on<GuiEvent.Open.Container> {
-            IonicScheduler.schedule(2.serverTicks) {
-                val item = screen.menu.slots.getOrNull(49)?.item ?: return@schedule
+            IonicScheduler.server(2) {
+                val item = screen.menu.slots.getOrNull(49)?.item ?: return@server
                 val bool0 = item.item == Items.HOPPER && item.hoverName.stripped() == "Sell Item"
                 val bool1 = item.get<GenericKontextItemDataResolver.LORE, List<Component>>()?.lastOrNull()?.stripped() == "Click to buyback!"
-                if (!bool0 && !bool1) return@schedule
+                if (!bool0 && !bool1) return@server
 
                 state.value = true
             }

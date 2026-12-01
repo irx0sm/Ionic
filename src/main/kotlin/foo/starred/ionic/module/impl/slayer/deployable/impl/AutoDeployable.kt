@@ -13,9 +13,6 @@ import foo.starred.ionic.event.impl.SlayerEvent
 import foo.starred.ionic.module.base.Module
 import foo.starred.ionic.module.impl.slayer.deployable.data.AutoDeployableEntries
 import foo.starred.kontext.abstraction.inventory.MinecraftInventory
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
-import foo.starred.kontext.api.scheduling.scheduler.extensions.start
-import foo.starred.kontext.api.scheduling.scheduler.impl.AbstractScheduler
 
 @LoadableIonicModule
 @IonicModuleScope(skyblock = true)
@@ -50,22 +47,21 @@ object AutoDeployable : Module(
         val current = MinecraftInventory.instance?.selectedSlot ?: return
         if (found == current) return
 
-        IonicScheduler.schedule(delay(swapDelay)) {
+        IonicScheduler.sequence {
+            client(delay(swapDelay), true)
             MinecraftInventory.selected = found
 
-            IonicScheduler.schedule(delay(clickDelay)) {
-                GenericPlayerAPI.use()
+            client(delay(clickDelay), true)
+            GenericPlayerAPI.use()
 
-                IonicScheduler.schedule(delay(swapDelay)) {
-                    if (MinecraftInventory.selected != found) return@schedule
+            client(delay(swapDelay), true)
+            if (MinecraftInventory.selected != found) return@sequence
 
-                    MinecraftInventory.selected = current
-                }
-            }
+            MinecraftInventory.selected = current
         }
     }
 
-    private fun delay(delay: Int): AbstractScheduler.ClientTicks {
-        return (delay..delay + (0..delayVariance).random()).random().clientTicks.start
+    private fun delay(delay: Int): Int {
+        return (delay..delay + delayVariance).random()
     }
 }

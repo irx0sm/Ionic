@@ -19,8 +19,6 @@ import foo.starred.kontext.abstraction.input.impl.GenericInputState
 import foo.starred.kontext.abstraction.input.impl.KeyboardInputState
 import foo.starred.kontext.abstraction.input.impl.MouseInputState
 import foo.starred.kontext.api.data.Observable
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
-import foo.starred.kontext.api.scheduling.scheduler.extensions.start
 
 @LoadableIonicModule
 @IonicModuleScope(skyblock = true)
@@ -128,9 +126,9 @@ object WardrobeKeybinds : Module(
 
         if (!close) return
         if (!autoClose) return
-        IonicScheduler.schedule((1..3).random().clientTicks.start) {
-            val player = client.player ?: return@schedule
-            if (player.containerMenu.containerId != id) return@schedule
+        IonicScheduler.client((1..3).random(), true) {
+            val player = client.player ?: return@client
+            if (player.containerMenu.containerId != id) return@client
 
             player.closeContainer()
         }

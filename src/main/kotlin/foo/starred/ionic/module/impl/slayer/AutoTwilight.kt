@@ -41,10 +41,7 @@ object AutoTwilight : Module(
         on<SlayerEvent.Boss.Spawn> {
             if (!slayerInfo.owned) return@on
 
-            val random = (0..2).random()
-            if (random == 0) return@on refill(`spawn$amount`)
-
-            IonicScheduler.schedule(random.clientTicks.start) {
+            IonicScheduler.client((1..3).random(), false) {
                 refill(`spawn$amount`)
             }
         }.runWhen(spawn.state)

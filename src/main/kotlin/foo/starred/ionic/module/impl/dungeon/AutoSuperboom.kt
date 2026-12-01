@@ -62,17 +62,16 @@ object AutoSuperboom : Module(
             val tnt = MinecraftInventory.hotbar?.indexOfFirst { it.get<GenericKontextItemDataResolver.ID, String>() in set }?.takeIf { it != -1 } ?: return@on
 
             cancel()
-            IonicScheduler.schedule((minDelay..maxDelay).random().clientTicks.start) {
+            IonicScheduler.sequence {
+                client((minDelay..maxDelay).random(), true)
                 inventory.selectedSlot = tnt
 
-                IonicScheduler.schedule(1.clientTicks.start) {
-                    GenericPlayerAPI.attack()
+                client(1, true)
+                GenericPlayerAPI.attack()
 
-                    if (!swapBack) return@schedule
-                    IonicScheduler.schedule((`swapBack$minDelay`..`swapBack$maxDelay`).random().clientTicks.start) {
-                        inventory.selectedSlot = if (`swapBack$type` == 0) held else `swapBack$custom` - 1
-                    }
-                }
+                if (!swapBack) return@sequence
+                client((`swapBack$minDelay`..`swapBack$maxDelay`).random(), true)
+                inventory.selectedSlot = if (`swapBack$type` == 0) held else `swapBack$custom` - 1
             }
         }
 

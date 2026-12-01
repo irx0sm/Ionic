@@ -156,13 +156,12 @@ object EntityAPI {
     }
 
     private fun load(entity: ArmorStand) {
-        var tries = 0
+        IonicScheduler.sequence {
+            client(2)
 
-        fun tick() {
-            if (entity.customName != null) return attach(entity)
-            if (tries++ < 3) IonicScheduler.schedule(1.clientTicks, ::tick)
+            if (await(3) { entity.customName != null }) {
+                attach(entity)
+            }
         }
-
-        IonicScheduler.schedule(2.clientTicks, ::tick)
     }
 }

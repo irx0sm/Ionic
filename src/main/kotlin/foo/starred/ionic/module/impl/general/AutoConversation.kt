@@ -9,8 +9,6 @@ import foo.starred.ionic.module.base.Module
 import foo.starred.kontext.abstraction.chat.color.MinecraftColors
 import foo.starred.kontext.abstraction.client.extension.client
 import foo.starred.kontext.api.format.extension.component.colored
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
-import foo.starred.kontext.api.scheduling.scheduler.extensions.start
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket
@@ -52,7 +50,7 @@ object AutoConversation : Module(
                 return@on
             }
 
-            IonicScheduler.schedule((delay + (0..3).random()).clientTicks.start) {
+            IonicScheduler.client(delay + (0..3).random(), true) {
                 client.connection?.send(packet)
             }
         }

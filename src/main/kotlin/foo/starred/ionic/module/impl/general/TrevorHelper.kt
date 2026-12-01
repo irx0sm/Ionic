@@ -22,7 +22,6 @@ import foo.starred.kontext.api.entity.extension.serverMaxHealth
 import foo.starred.kontext.api.format.extension.component.formattedText
 import foo.starred.kontext.api.format.extension.string.stripped
 import foo.starred.kontext.api.format.extension.time.parseDuration
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
 import foo.starred.kontext.api.text.parser.impl.parse
 import foo.starred.parallax.api.primitives.ParallaxBox
 import foo.starred.parallax.api.primitives.ParallaxLine
@@ -118,9 +117,9 @@ object TrevorHelper : Module(
                 rarity = Rarity.get(rarity1) ?: return@let
                 cooldown = System.currentTimeMillis() + 20_000
 
-                IonicScheduler.schedule(20.seconds) {
+                IonicScheduler.timer(20.seconds) {
                     cooldown = 0
-                    if (!endAlert) return@schedule
+                    if (!endAlert) return@timer
 
                     `alert$sound`.play()
                     MinecraftTitle.display(`alert$message`)
@@ -135,7 +134,7 @@ object TrevorHelper : Module(
                 val time = (cooldown - System.currentTimeMillis() - (callOff * 1000).toLong()).coerceAtLeast(0)
                 val extra = (callDelay + (0..2).random()) * 50L
 
-                IonicScheduler.schedule((time + extra).milliseconds) {
+                IonicScheduler.timer((time + extra).milliseconds) {
                     MinecraftCommands.client("/call trevor")
                 }
 
@@ -146,8 +145,8 @@ object TrevorHelper : Module(
             if (!autoAccept) return@on
             if (message.siblings.getOrNull(0)?.stripped() != "Accept the trapper's task to hunt the animal?") return@on
 
-            IonicScheduler.schedule((acceptDelay + (0..2).random()).clientTicks) {
-                val command = (message.siblings[3].style.clickEvent as? ClickEvent.RunCommand)?.command ?: return@schedule
+            IonicScheduler.client(acceptDelay + (0..2).random()) {
+                val command = (message.siblings[3].style.clickEvent as? ClickEvent.RunCommand)?.command ?: return@client
 
                 MinecraftCommands.server(command)
             }

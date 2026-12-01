@@ -21,8 +21,6 @@ import foo.starred.kontext.abstraction.inventory.MinecraftInventory
 import foo.starred.kontext.api.format.extension.string.stripped
 import foo.starred.kontext.api.item.extension.get
 import foo.starred.kontext.api.item.resolver.impl.GenericKontextItemDataResolver
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
-import foo.starred.kontext.api.scheduling.scheduler.extensions.start
 import net.minecraft.tags.FluidTags
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.projectile.FishingHook
@@ -85,7 +83,7 @@ object AutoFish : Module(
             if (entity.distanceTo(hook) > 2f) return@on
 
             val delay = (`pull$delay` + (0..`pull$variance`).random()).coerceAtLeast(0)
-            IonicScheduler.schedule(delay.clientTicks.start) {
+            IonicScheduler.client(delay, true) {
                 GenericPlayerAPI.use()
                 recast()
             }
@@ -119,18 +117,18 @@ object AutoFish : Module(
             val boolean = Random.nextBoolean()
             val first = if (boolean) MovementPlayerAPI::left else MovementPlayerAPI::right
             val second = if (boolean) MovementPlayerAPI::right else MovementPlayerAPI::left
-            IonicScheduler.schedule((1..3).random().clientTicks.start) {
+
+            IonicScheduler.sequence {
+                client((1..3).random(), true)
                 first(true)
 
-                val random = (1..3).random().clientTicks.start
-                IonicScheduler.schedule(random) {
-                    first(false)
-                    second(true)
+                val random = (1..3).random()
+                client(random, true)
+                first(false)
+                second(true)
 
-                    IonicScheduler.schedule(random) {
-                        second(false)
-                    }
-                }
+                client(random, true)
+                second(false)
             }
         }.runWhen(`fb$enabled`.state)
 
@@ -146,26 +144,20 @@ object AutoFish : Module(
     }
 
     private fun use(remaining: Int, rotate: Boolean, slot: Int, yaw: Float, pitch: Float) {
-        GenericPlayerAPI.use()
-
-        if (remaining > 1) {
-            IonicScheduler.schedule((2..5).random().clientTicks.start) {
-                use(remaining - 1, rotate, slot, yaw, pitch)
+        IonicScheduler.sequence {
+            repeat(remaining.coerceAtLeast(1)) {
+                GenericPlayerAPI.use()
+                client((2..5).random(), true)
             }
 
-            return
-        }
-
-        IonicScheduler.schedule((2..5).random().clientTicks.start) {
             MinecraftInventory.selected = slot
 
             if (rotate) {
                 RotationPlayerAPI.smooth(yaw + (Random.nextFloat() * 2f - 1f) * `ability$spread`, pitch + (Random.nextFloat() * 2f - 1f) * `ability$spread`, 150)
             }
 
-            IonicScheduler.schedule(`ability$recast`.clientTicks.start) {
-                recast()
-            }
+            client(`ability$recast`, true)
+            recast()
         }
     }
 
@@ -173,11 +165,11 @@ object AutoFish : Module(
         if (!`recast$enabled`.value) return
 
         val recast = 2 + `recast$delay` + (0..`recast$variance`).random()
-        IonicScheduler.schedule(recast.clientTicks.start) {
-            if (!check()) return@schedule
+        IonicScheduler.client(recast, true) {
+            if (!check()) return@client
 
-            val player = client.player ?: return@schedule
-            if (player.fishing != null) return@schedule
+            val player = client.player ?: return@client
+            if (player.fishing != null) return@client
 
             GenericPlayerAPI.use()
         }

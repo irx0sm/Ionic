@@ -14,8 +14,6 @@ import foo.starred.kontext.abstraction.input.impl.GenericInputState
 import foo.starred.kontext.api.item.extension.customData
 import foo.starred.kontext.api.item.extension.get
 import foo.starred.kontext.api.item.resolver.impl.GenericKontextItemDataResolver
-import foo.starred.kontext.api.scheduling.scheduler.extensions.clientTicks
-import foo.starred.kontext.api.scheduling.scheduler.extensions.start
 import net.minecraft.world.item.ItemStack
 
 @LoadableIonicModule
@@ -46,13 +44,14 @@ object LeftClickEtherwarp : Module(
             }
 
             cancel()
-            GenericInputState.press(client.options.keyShift, true)
-            IonicScheduler.schedule(array.random().clientTicks.start) {
+            IonicScheduler.sequence {
+                GenericInputState.press(client.options.keyShift, true)
+
+                client(array.random(), true)
                 action()
 
-                IonicScheduler.schedule(1.clientTicks.start) {
-                    GenericInputState.press(client.options.keyShift, false)
-                }
+                client(1, true)
+                GenericInputState.press(client.options.keyShift, false)
             }
         }
     }
