@@ -43,7 +43,7 @@ object Ionic : ClientModInitializer {
     }
 
     object Data {
-        const val version: String = /*$ mod_version*/ "0.0.3"
+        const val version: String = /*$ mod_version*/ "0.0.4"
         const val name: String = /*$ mod_name*/ "Ionic"
         const val id: String = /*$ mod_id*/ "ionic"
     }
