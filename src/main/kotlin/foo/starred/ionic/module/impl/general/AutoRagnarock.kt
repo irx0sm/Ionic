@@ -48,6 +48,7 @@ object AutoRagnarock : Module(
         command {
             "auto" / "ragnarock" {
                 if (!enabled) return@invoke "Please enable the feature \"Auto ragnarock\"!".displayAsMod()
+                if (MinecraftGui.screen != null) return@invoke "Can't swap while in a screen!".displayAsMod()
 
                 "Executing auto ragnarock...".displayAsMod()
                 swap()
@@ -77,7 +78,7 @@ object AutoRagnarock : Module(
         on<InputEvent.Keyboard.Press> {
             if (keybind.type != InputConstants.Type.KEYSYM) return@on
             if (keybind.value != keyEvent.key) return@on
-            if (MinecraftGui.container != null) return@on
+            if (MinecraftGui.screen != null) return@on
 
             swap()
         }
@@ -85,7 +86,7 @@ object AutoRagnarock : Module(
         on<InputEvent.Mouse.Press> {
             if (keybind.type != InputConstants.Type.MOUSE) return@on
             if (keybind.value != buttonInfo.button) return@on
-            if (MinecraftGui.container != null) return@on
+            if (MinecraftGui.screen != null) return@on
 
             swap()
         }
