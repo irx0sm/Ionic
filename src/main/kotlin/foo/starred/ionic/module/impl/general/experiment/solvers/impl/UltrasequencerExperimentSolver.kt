@@ -16,7 +16,7 @@ object UltrasequencerExperimentSolver : IExperimentSolver {
         get() = if (!ready) order[clicks++] else null
 
     override val close: Boolean
-        get() = AutoExperiment.close && order.size > if (AutoExperiment.max) 20 else 9 - AutoExperiment.serums
+        get() = AutoExperiment.close && order.size >= if (AutoExperiment.max) 20 else 9 - AutoExperiment.serums
 
     override fun fn(screen: AbstractContainerScreen<*>) {
         val slots = screen.menu.slots

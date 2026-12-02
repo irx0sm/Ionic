@@ -25,8 +25,7 @@ object ChronomatronExperimentSolver : IExperimentSolver {
         val center = slots[49].item
 
         if (last != -1 && center.item == Items.GLOWSTONE && !slots[last].item.glint()) {
-            val number = if (AutoExperiment.max) 15 else 11
-            bool = order.size > number - AutoExperiment.serums
+            bool = order.size >= if (AutoExperiment.max) 15 else 12 - AutoExperiment.serums
             ready = false
 
             return

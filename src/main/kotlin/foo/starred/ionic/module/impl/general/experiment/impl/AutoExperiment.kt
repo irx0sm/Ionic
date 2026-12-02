@@ -17,6 +17,7 @@ import foo.starred.kontext.abstraction.client.extension.client
 import foo.starred.kontext.abstraction.gui.MinecraftGui
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
 import net.minecraft.world.inventory.ContainerInput
+import net.minecraft.world.item.Items
 
 @LoadableIonicModule
 @IonicModuleScope(islands = [PresetSkyBlockIsland.PRIVATE_ISLAND, PresetSkyBlockIsland.THE_PARK])
@@ -51,6 +52,8 @@ object AutoExperiment : Module(
             }
 
             if (!solver.close) return@on
+            if (screen.menu.slots.getOrNull(49)?.item?.item != Items.CLOCK) return@on
+
             player.closeContainer()
             current = null
         }
