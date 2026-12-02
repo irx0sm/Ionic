@@ -169,7 +169,7 @@ object AutoFish : Module(
             if (!check()) return@client
 
             val player = client.player ?: return@client
-            if (player.fishing != null) return@client
+            if (player.fishing?.currentState == FishingHook.FishHookState.BOBBING) return@client
 
             GenericPlayerAPI.use()
         }
