@@ -2,6 +2,7 @@
 
 package foo.starred.ionic.module.impl.general
 
+import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.serialization.Codec
 import foo.starred.ionic.annotation.impl.LoadableIonicModule
 import foo.starred.ionic.api.command.command
@@ -49,7 +50,7 @@ object AutoClicker : Module(
     private val breaker by customisation.switch("Block dungeon breaker", true)
     private val whitelist by customisation.switch("Whitelist mode")
     private val entityOnly by customisation.switch("Target entities only").description("Blocks left click when you're not looking at an entity.")
-    
+
     private val json = JsonStore("feature/general/autoClicker")
     private val set1 = json.mutableSet("left", Codec.STRING)
     private val set2 = json.mutableSet("right", Codec.STRING)
@@ -104,12 +105,16 @@ object AutoClicker : Module(
         }
 
         on<InputEvent.Mouse.Release> {
+            if (!breaking) return@on
+            if (`left$key`.type != InputConstants.Type.MOUSE) return@on
             if (buttonInfo.button() != `left$key`.value) return@on
 
             GenericInputState.press(client.options.keyAttack, false)
         }
 
         on<InputEvent.Keyboard.Release> {
+            if (!breaking) return@on
+            if (`left$key`.type != InputConstants.Type.KEYSYM) return@on
             if (keyEvent.key() != `left$key`.value) return@on
 
             GenericInputState.press(client.options.keyAttack, false)
@@ -125,7 +130,7 @@ object AutoClicker : Module(
         val held = client.player?.mainHandItem ?: return null
         return held.get<GenericKontextItemDataResolver.UUID, String>() ?: held.get<GenericKontextItemDataResolver.ID, String>() ?: held.hoverName.string
     }
-    
+
     private fun validTarget(): Boolean {
         val hit = client.hitResult as? EntityHitResult ?: return false
         val entity = hit.entity
