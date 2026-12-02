@@ -11,6 +11,7 @@ A  very cool "QoL" mod that's focused on general and slayer "QoL" features!
 
 ### General
 - Auto clicker
+- Auto combine books
 - Auto conversation
 - Auto dojo
 - Auto experiments
@@ -19,6 +20,7 @@ A  very cool "QoL" mod that's focused on general and slayer "QoL" features!
   - Auto FB
 - Auto harp
 - Auto loadout
+- Auto ragnarock
 - Auto refill
 - Auto sell
 - Auto sprint
@@ -47,3 +49,8 @@ A  very cool "QoL" mod that's focused on general and slayer "QoL" features!
 - Auto twilight
 - Boss ESP
 - Miniboss ESP
+
+### Dungeons
+- Auto close chest
+- Auto superboom
+- World border interact
