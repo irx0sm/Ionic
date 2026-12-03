@@ -62,6 +62,8 @@ object AutoLoadout : Module(
                 slot = AutoLoadoutSlot.ALL.find { it._index == int - 1 } ?: return@int
                 delay = equipDelay + (0..variance).random()
                 swapping = true
+
+                MinecraftCommands.client("loadout")
             }
         }
 
