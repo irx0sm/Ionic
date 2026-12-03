@@ -59,7 +59,7 @@ object AutoFish : Module(
     private val `fb$enabled` = fb.switch("Enable auto FB").description("Moves the player if you're wearing FB").unique($$"fb$enabled")
     private val `fb$move` by fb.slider("Move every", 20, 5, 40, "seconds")
 
-    private val blacklist = setOf("SOUL_WHIP", "FLAMING_FLAY")
+    private val blacklist = setOf("SOUL_WHIP", "FLAMING_FLAY", "GRAPPLING_HOOK")
 
     private var bobber: FishingHook? = null
     private var `fb$last` = 0
