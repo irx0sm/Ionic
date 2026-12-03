@@ -59,6 +59,8 @@ object AutoWardrobe : Module(
                 slot = AutoWardrobeSlot.ALL.find { it.index == 35 + int } ?: return@int
                 delay = equipDelay + (0..variance).random()
                 swapping = true
+
+                MinecraftCommands.client("wd")
             }
         }
 
