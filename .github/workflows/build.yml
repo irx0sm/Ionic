@@ -2,7 +2,7 @@ name: Build and Notify
 on:
   push:
     branches: ["master"]
-    paths: &build_paths
+    paths:
       - '.github/workflows/build.yml'
       - 'gradle/**'
       - 'src/**'
@@ -42,26 +42,19 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew buildAndCollect --no-daemon
 
-      - name: Upload 26.1 jar
-        uses: actions/upload-artifact@v7
-        with:
-          path: build/libs/*+26.1.jar
-          archive: false
-          if-no-files-found: error
+      - name: Install artifact uploader
+        run: npm install --no-save @actions/artifact@6.3.1
 
-      - name: Upload 26.2 jar
-        uses: actions/upload-artifact@v7
+      - name: Upload jars
+        uses: actions/github-script@v8
         with:
-          path: build/libs/*+26.2.jar
-          archive: false
-          if-no-files-found: error
+          script: |
+            const { DefaultArtifactClient } = await import(require('node:url').pathToFileURL(require.resolve('@actions/artifact')).href);
+            const { basename, dirname, resolve } = require('node:path');
+            const artifact = new DefaultArtifactClient();
 
-      - name: Upload 26.3 jar
-        uses: actions/upload-artifact@v7
-        with:
-          path: build/libs/*+26.3.jar
-          archive: false
-          if-no-files-found: error
+            for (const file of require('node:fs').globSync('build/libs/*/*.jar').map(file => resolve(file)))
+              await artifact.uploadArtifact(basename(file), [file], dirname(file), { skipArchive: true });
 
       - name: Notify Discord
         env:
