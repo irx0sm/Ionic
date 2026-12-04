@@ -55,7 +55,7 @@ jobs:
               import { basename, dirname, resolve } from 'node:path';
 
               const artifact = new DefaultArtifactClient();
-              for (const file of globSync('build/libs/*/*.jar').map(file => resolve(file)))
+              for (const file of globSync('build/libs/*/*.jar', { exclude: ['**/*-sources*.jar'] }).map(file => resolve(file)))
                 await artifact.uploadArtifact(basename(file), [file], dirname(file), { skipArchive: true });
             `);
             await import(require('node:url').pathToFileURL(require('node:path').resolve('upload.mjs')).href);
