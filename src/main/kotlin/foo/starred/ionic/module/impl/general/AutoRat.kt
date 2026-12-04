@@ -13,10 +13,15 @@ import foo.starred.kontext.abstraction.client.extension.client
 import foo.starred.kontext.abstraction.identifier.MinecraftIdentifier
 import foo.starred.kontext.api.storage.impl.generic.extension.boolean
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.client.renderer.RenderPipelines
-import net.minecraft.client.renderer.texture.DynamicTexture
 import java.io.File
 import kotlin.random.Random
+
+//~ if >= 26.4 'DynamicTexture' -> 'TextureResources'
+import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >= 26.4 {
+/*import com.mojang.blaze3d.systems.RenderSystem
+import net.minecraft.client.renderer.texture.ExternalTextureProvider
+*///?}
 
 @LoadableIonicModule
 object AutoRat {
@@ -27,6 +32,9 @@ object AutoRat {
     private var enabled by json.boolean("enabled", true)
 
     private var source: NativeImage? = null
+    private var pixels: NativeImage? = null
+
+    //~ if >= 26.4 'DynamicTexture' -> 'TextureResources'
     private var texture: DynamicTexture? = null
 
     private var order = IntArray(0)
@@ -40,11 +48,14 @@ object AutoRat {
                 client.execute {
                     val image0 = file.inputStream().use { NativeImage.read(it) }
                     val image1 = NativeImage(NativeImage.Format.RGBA, image0.width, image0.height, true)
+                    //~ if >= 26.4 'DynamicTexture' -> 'TextureResources.from2dImage'
                     val texture1 = DynamicTexture({ identifier.toString() }, image1)
 
+                    //~ if >= 26.4 'register(identifier, texture1)' -> 'registerProvider(identifier, ExternalTextureProvider(texture1))'
                     client.textureManager.register(identifier, texture1)
 
                     source = image0
+                    pixels = image1
                     texture = texture1
                     order = IntArray(image0.width * image0.height) { it }
                 }
@@ -74,17 +85,18 @@ object AutoRat {
             if (!enabled) return@on
 
             val source = source ?: return@on
+            val pixels = pixels ?: return@on
             val texture = texture ?: return@on
             val time = System.currentTimeMillis() - start
 
-            update(source, texture, target(time))
+            update(source, pixels, texture, target(time))
 
             if (time >= 8000 + hold) {
                 start = 0L
                 return@on
             }
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, identifier, 0, 0, 0f, 0f, source.width, source.height, source.width, source.height)
+            graphics.blit(identifier, 0, 0, graphics.guiWidth(), graphics.guiHeight(), 0f, 1f, 0f, 1f)
         }
     }
 
@@ -99,12 +111,12 @@ object AutoRat {
         return (total - total * elapsed / 2000).toInt()
     }
 
-    private fun update(source: NativeImage, texture: DynamicTexture, target: Int) {
+    //~ if >= 26.4 'DynamicTexture' -> 'TextureResources'
+    private fun update(source: NativeImage, pixels: NativeImage, texture: DynamicTexture, target: Int) {
         if (target == shown) return
 
         val adding = target > shown
         val range = minOf(shown, target) until maxOf(shown, target)
-        val pixels = texture.pixels
 
         for (i in range) {
             val index = order[i]
@@ -115,6 +127,7 @@ object AutoRat {
         }
 
         shown = target
+        //~ if >= 26.4 'texture.upload()' -> 'pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture.texture())'
         texture.upload()
     }
 }
