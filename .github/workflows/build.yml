@@ -49,12 +49,16 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const { DefaultArtifactClient } = require('@actions/artifact');
-            const { basename, dirname, resolve } = require('node:path');
-            const artifact = new DefaultArtifactClient();
+            require('node:fs').writeFileSync('upload.mjs', `
+              import { DefaultArtifactClient } from '@actions/artifact';
+              import { globSync } from 'node:fs';
+              import { basename, dirname, resolve } from 'node:path';
 
-            for (const file of require('node:fs').globSync('build/libs/*/*.jar').map(file => resolve(file)))
-              await artifact.uploadArtifact(basename(file), [file], dirname(file), { skipArchive: true });
+              const artifact = new DefaultArtifactClient();
+              for (const file of globSync('build/libs/*/*.jar').map(file => resolve(file)))
+                await artifact.uploadArtifact(basename(file), [file], dirname(file), { skipArchive: true });
+            `);
+            await import(require('node:url').pathToFileURL(require('node:path').resolve('upload.mjs')).href);
 
       - name: Notify Discord
         env:
