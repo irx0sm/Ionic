@@ -49,7 +49,7 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const { DefaultArtifactClient } = await import(require('node:url').pathToFileURL(require.resolve('@actions/artifact')).href);
+            const { DefaultArtifactClient } = require('@actions/artifact');
             const { basename, dirname, resolve } = require('node:path');
             const artifact = new DefaultArtifactClient();
 
