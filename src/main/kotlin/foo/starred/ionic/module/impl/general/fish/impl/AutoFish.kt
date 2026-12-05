@@ -42,27 +42,35 @@ object AutoFish : Module(
     private val `pull$variance` by pull.slider("Delay variance", 0, 0, 3, "ticks")
 
     private val recast by config.group("Auto recast", false)
-    private val `recast$enabled` = recast.switch("Enable auto recast").description("Checks if the fishing rod is already being used, and uses it if not").unique($$"recast$enabled")
+    private val `recast$enabled` = recast.switch("Enable auto recast")
+        .description("Checks if the fishing rod is already being used, and uses it if not")
+        .unique($$"recast$enabled")
     private val `recast$check` by recast.switch("Recast check")
     private val `recast$checkInterval` by recast.slider("Check interval", 300, 1, 600, "ticks")
     private val `recast$delay` by recast.slider("Recast delay", 1, 0, 10, "ticks")
     private val `recast$variance` by recast.slider("Delay variance", 0, 0, 5, "ticks")
 
     private val ability by config.group("Auto ability", false)
-    private val `ability$enabled` = ability.switch("Enable auto ability").description("Automatically uses items like Hyperion").unique($$"hyperion$enabled")
+    private val `ability$enabled` = ability.switch("Enable auto ability")
+        .description("Automatically uses items like Hyperion")
+        .unique($$"hyperion$enabled")
     private val `ability$type` by ability.selector("Selected ability", AutoFishSwapAction.entries.map { it.display })
     private val `ability$clicks` by ability.slider("Number of clicks", 2, 1, 20)
     private val `ability$spread` by ability.slider("Look back variation", 2, 0, 10, "degrees")
     private val `ability$recast` by ability.slider("Recast delay", 4, 0, 20, "ticks")
+    private val `ability$every` by ability.slider("Catches before ability", 1, 1, 10)
 
     private val fb by config.group("Auto FB", false)
-    private val `fb$enabled` = fb.switch("Enable auto FB").description("Moves the player if you're wearing FB").unique($$"fb$enabled")
+    private val `fb$enabled` = fb.switch("Enable auto FB")
+        .description("Moves the player if you're wearing FB")
+        .unique($$"fb$enabled")
     private val `fb$move` by fb.slider("Move every", 20, 5, 40, "seconds")
 
     private val blacklist = setOf("SOUL_WHIP", "FLAMING_FLAY", "GRAPPLING_HOOK")
 
     private var bobber: FishingHook? = null
     private var `fb$last` = 0
+    private var `ability$catches` = 0
 
     init {
         on<EntityEvent.Load> {
@@ -99,6 +107,9 @@ object AutoFish : Module(
         on<MessageEvent.Chat.Receive> {
             if (AutoFishSeaCreatureData.find(stripped) == null) return@on
 
+            `ability$catches`++
+            if (`ability$catches` % `ability$every` != 0) return@on
+
             val selected = AutoFishSwapAction.entries.getOrNull(`ability$type`) ?: return@on
             val slot = selected.tryFind() ?: return@on
 
@@ -112,7 +123,9 @@ object AutoFish : Module(
             `fb$last` = 0
 
             val player = client.player ?: return@on
-            if (player.getItemBySlot(EquipmentSlot.HEAD).get<GenericKontextItemDataResolver.ID, String>() != "FROZEN_BLAZE_HELMET") return@on
+            if (player.getItemBySlot(EquipmentSlot.HEAD)
+                    .get<GenericKontextItemDataResolver.ID, String>() != "FROZEN_BLAZE_HELMET"
+            ) return@on
 
             val boolean = Random.nextBoolean()
             val first = if (boolean) MovementPlayerAPI::left else MovementPlayerAPI::right
@@ -153,7 +166,11 @@ object AutoFish : Module(
             MinecraftInventory.selected = slot
 
             if (rotate) {
-                RotationPlayerAPI.smooth(yaw + (Random.nextFloat() * 2f - 1f) * `ability$spread`, pitch + (Random.nextFloat() * 2f - 1f) * `ability$spread`, 150)
+                RotationPlayerAPI.smooth(
+                    yaw + (Random.nextFloat() * 2f - 1f) * `ability$spread`,
+                    pitch + (Random.nextFloat() * 2f - 1f) * `ability$spread`,
+                    150
+                )
             }
 
             client(`ability$recast`, true)
@@ -195,7 +212,15 @@ object AutoFish : Module(
         val start = player.eyePosition
         val end = start.add(player.lookAngle.scale(20.0))
 
-        val hit = level.clip(ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player))
+        val hit = level.clip(
+            ClipContext(
+                start,
+                end,
+                ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.ANY,
+                player
+            )
+        )
         if (hit.type != HitResult.Type.BLOCK) return false
 
         return !level.getFluidState(hit.blockPos).isEmpty
