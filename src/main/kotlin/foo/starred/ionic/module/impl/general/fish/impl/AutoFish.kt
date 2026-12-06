@@ -100,9 +100,7 @@ object AutoFish : Module(
 
         on<MessageEvent.Chat.Receive> {
             if (AutoFishSeaCreatureData.find(stripped) == null) return@on
-
-            `ability$catches`++
-            if (`ability$catches` % `ability$every` != 0) return@on
+            if (++`ability$catches` % `ability$every` != 0) return@on
 
             val selected = AutoFishSwapAction.entries.getOrNull(`ability$type`) ?: return@on
             val slot = selected.tryFind() ?: return@on
